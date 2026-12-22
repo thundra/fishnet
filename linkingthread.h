@@ -14,7 +14,7 @@ public:
     LinkingThread();
 
     void connectNode(Node*);
-    void draw();
+    void draw() const;
     Vector getForce(Node* currentNode);
 
 private:

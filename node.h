@@ -21,32 +21,31 @@ struct Point {
 class Node
 {
 public:
-    Node(int, int);
-    ~Node();
+    Node(int row, int column, bool pinned = false);
     void linkThread(LinkingThread*);
-    void draw(int timeElapsed);
+    void computeAcceleration(const Vector& wind, double dt);
+    void integrate(double dt);
+    void draw() const;
     void release(Vector newSpeed);
-    bool check(double x, double y);
+    bool check(double x, double y) const;
     void setXY(double x, double y);
-    Point getCoordinates();
+    Point getCoordinates() const;
+    Vector getSpeed() const { return speed; }
+    bool isPinned() const { return pinned; }
 
 private:
-    void calculateNextState(int timeElapsed);
-    Vector calculateAcceleration();
+    Vector calculateAcceleration(const Vector& wind, double dt);
 
     Vector speed;
-    Vector earthForce;
+    Vector acceleration;
     QList<LinkingThread*> threads;
 
     double x;
     double y;
-    int row;
-    int column;
+    bool pinned;
     bool hooked;
 
-    const double weigth;
     const double halfSize;
-
 };
 
 #endif // NODE_H

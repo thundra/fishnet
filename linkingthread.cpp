@@ -1,7 +1,14 @@
 #include "linkingthread.h"
 #include "math.h"
 
-#define COEF_HOOK 0.010f
+// Rest length of a rope: the initial spacing between nodes.
+static const double REST_LENGTH = 300 / 9.0;
+// Pull per unit of stretch. Ropes stretch roughly 15-20% under the net's
+// own weight: elastic, but much firmer than the original springs.
+static const double STIFFNESS = 0.015;
+// Damps stretching and contracting along the rope, so stiff ropes
+// don't keep vibrating. Low enough that they still bounce a little.
+static const double DAMPING = 0.06;
 
 LinkingThread::LinkingThread() {
     nodes.first = NULL;
@@ -14,7 +21,7 @@ void LinkingThread::connectNode(Node *newNode)
     else if (nodes.second == NULL) nodes.second = newNode;
 }
 
-void LinkingThread::draw()
+void LinkingThread::draw() const
 {
     Point point1 = nodes.first->getCoordinates();
     Point point2 = nodes.second->getCoordinates();
@@ -30,26 +37,24 @@ void LinkingThread::draw()
 
 Vector LinkingThread::getForce(Node *currentNode)
 {
-    double x, y, length;
+    Node* otherNode = (nodes.first != currentNode) ? nodes.first : nodes.second;
+
     Point startPoint = currentNode->getCoordinates();
+    Point endPoint = otherNode->getCoordinates();
+    double x = endPoint.x - startPoint.x;
+    double y = endPoint.y - startPoint.y;
+    double length = hypot(x, y);
 
-    Point endPoint;
-    if (nodes.first != currentNode) {
-        endPoint = nodes.first->getCoordinates();
-    } else {
-        endPoint = nodes.second->getCoordinates();
-    }
-    x = endPoint.x - startPoint.x;
-    y = endPoint.y - startPoint.y;
+    // A rope only pulls when stretched; it goes slack when compressed.
+    if (length <= REST_LENGTH) return Vector(0, 0);
 
-    length = hypot(x, y);
+    double dirX = x / length;
+    double dirY = y / length;
 
-    if (length <= 300/9.0f) {
-        return Vector(0, 0);
-    } else {
-        double force = (length - 300 / 9.0f) * COEF_HOOK;
+    // How fast the rope is getting longer.
+    Vector relativeSpeed = otherNode->getSpeed() - currentNode->getSpeed();
+    double stretchRate = relativeSpeed.getX() * dirX + relativeSpeed.getY() * dirY;
 
-        return Vector(x, y) * force / length;
-    }
+    double force = (length - REST_LENGTH) * STIFFNESS + stretchRate * DAMPING;
+    return Vector(dirX, dirY) * force;
 }
-

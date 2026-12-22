@@ -13,3 +13,4 @@
 
 *.pro.user
 *.autosave
+/build

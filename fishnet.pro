@@ -4,7 +4,7 @@
 #
 #-------------------------------------------------
 
-QT       += opengl
+QT       += widgets opengl
 
 TARGET = fishnet
 TEMPLATE = app

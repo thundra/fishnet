@@ -35,9 +35,8 @@ private:
     QTime timer;
     QTimer rateTimer;
     Point lastPoint;
+    Vector dragSpeed;
 
-    double x;
-    double y;
     double aspect;
     double scale;
     int rate;
